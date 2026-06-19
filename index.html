@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mashva Pets - Pet Shop & Clinic</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{pri:{50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a',950:'#172554'}},fontFamily:{display:['Outfit','sans-serif'],body:['DM Sans','sans-serif']}}}}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f0f5ff;overflow-x:hidden}
+h1,h2,h3,h4,h5,h6{font-family:'Outfit',sans-serif}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#eff6ff}
+::-webkit-scrollbar-thumb{background:#93c5fd;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#60a5fa}
+.page{display:none}.page.active{display:block}
+.sidebar-link{transition:all .2s}.sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,.15);border-radius:8px}
+.sidebar-link.active{background:rgba(255,255,255,.2);box-shadow:inset 3px 0 0 #fff}
+.stat-card{transition:transform .2s,box-shadow .2s}.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(30,64,175,.12)}
+.product-card-store{transition:all .3s}.product-card-store:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(30,64,175,.15)}
+.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;transition:all .2s}
+.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#1e40af);transform:translateY(-1px);box-shadow:0 4px 15px rgba(37,99,235,.4)}
+.btn-outline{border:1.5px solid #2563eb;color:#2563eb;background:transparent;transition:all .2s}
+.btn-outline:hover{background:#2563eb;color:#fff}
+.modal-overlay{background:rgba(15,23,42,.6);backdrop-filter:blur(4px)}
+.toast{animation:slideIn .3s ease,fadeOut .3s ease 2.7s}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse-dot{animation:pulse-dot 1.5s infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.float-anim{animation:float 3s ease-in-out infinite}
+.cart-drawer{transform:translateX(100%);transition:transform .3s ease}.cart-drawer.open{transform:translateX(0)}
+.pos-category-btn{transition:all .15s}.pos-category-btn.active{background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.table-row:hover{background:#f0f5ff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);position:fixed!important;z-index:50;transition:transform .3s}.sidebar.open{transform:translateX(0)}}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2"></div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="modal-overlay fixed inset-0 z-[999] hidden flex items-center justify-center p-4">
+<div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto"></div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="page-login" class="page active min-h-screen flex">
+<div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-pri-900 via-pri-800 to-pri-700 relative overflow-hidden">
+<div class="absolute inset-0 opacity-10">
+<div class="absolute top-20 left-20 w-72 h-72 bg-white rounded-full blur-3xl"></div>
+<div class="absolute bottom-20 right-20 w-96 h-96 bg-pri-300 rounded-full blur-3xl"></div>
+</div>
+<div class="relative z-10 flex flex-col justify-center px-16 text-white">
+<div class="flex items-center gap-4 mb-8">
+<div class="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
+<i class="fas fa-paw text-3xl"></i>
+</div>
+<div>
+<h1 class="text-4xl font-display font-900">Mashva Pets</h1>
+<p class="text-pri-200 text-sm font-medium">Pet Shop & Clinic</p>
+</div>
+</div>
+<p class="text-xl text-pri-100 leading-relaxed mb-12">Your trusted partner for pet care. Manage your shop, clinic, and online orders all in one place.</p>
+<div class="space-y-4">
+<div class="flex items-center gap-3"><div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center"><i class="fas fa-store"></i></div><span>Multi-branch POS Management</span></div>
+<div class="flex items-center gap-3"><div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center"><i class="fas fa-stethoscope"></i></div><span>Veterinary Clinic Integration</span></div>
+<div class="flex items-center gap-3"><div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center"><i class="fas fa-warehouse"></i></div><span>Warehouse & Stock Analytics</span></div>
+<div class="flex items-center gap-3"><div class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center"><i class="fas fa-cart-shopping"></i></div><span>Online Order Management</span></div>
+</div>
+</div>
+</div>
+<div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white">
+<div class="w-full max-w-md">
+<div class="lg:hidden flex items-center gap-3 mb-8 justify-center">
+<div class="w-12 h-12 bg-pri-600 rounded-xl flex items-center justify-center"><i class="fas fa-paw text-white text-xl"></i></div>
+<h1 class="text-2xl font-display font-800 text-pri-900">Mashva Pets</h1>
+</div>
+<h2 class="text-3xl font-display font-800 text-gray-900 mb-2">Welcome back</h2>
+<p class="text-gray-500 mb-8">Sign in to your account</p>
+<div class="flex bg-pri-50 rounded-xl p-1 mb-6">
+<button onclick="setLoginRole('admin')" id="tab-admin" class="login-tab flex-1 py-2.5 rounded-lg text-sm font-600 transition-all bg-pri-600 text-white">Admin</button>
+<button onclick="setLoginRole('branch')" id="tab-branch" class="login-tab flex-1 py-2.5 rounded-lg text-sm font-600 transition-all text-pri-700">Branch</button>
+<button onclick="setLoginRole('customer')" id="tab-customer" class="login-tab flex-1 py-2.5 rounded-lg text-sm font-600 transition-all text-pri-700">Customer</button>
+</div>
+<div class="space-y-4">
+<div id="login-branch-select" class="hidden">
+<label class="block text-sm font-600 text-gray-700 mb-1">Select Branch</label>
+<select id="login-branch" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm bg-white"></select>
+</div>
+<div>
+<label class="block text-sm font-600 text-gray-700 mb-1">Username</label>
+<input type="text" id="login-username" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" placeholder="Enter username">
+</div>
+<div>
+<label class="block text-sm font-600 text-gray-700 mb-1">Password</label>
+<div class="relative">
+<input type="password" id="login-password" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm pr-12" placeholder="Enter password">
+<button onclick="togglePwdVisibility()" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-pri-600"><i id="pwd-eye" class="fas fa-eye"></i></button>
+</div>
+</div>
+<button onclick="handleLogin()" class="btn-primary w-full py-3 rounded-xl font-600 text-sm mt-2">
+<i class="fas fa-sign-in-alt mr-2"></i>Sign In
+</button>
+</div>
+<div class="mt-6 text-center text-sm text-gray-500">
+<span id="login-switch-text">Don't have an account?</span>
+<button onclick="showPage('page-register')" class="text-pri-600 font-600 hover:underline ml-1">Register as Customer</button>
+</div>
+<div class="mt-8 p-4 bg-pri-50 rounded-xl">
+<p class="text-xs text-pri-700 font-600 mb-2">Demo Credentials</p>
+<p class="text-xs text-pri-600">Admin: admin / admin123</p>
+<p class="text-xs text-pri-600">Branch: mgr1 / mgr123</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="page-register" class="page min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-pri-50 to-white">
+<div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+<div class="flex items-center gap-3 mb-6">
+<button onclick="showPage('page-login')" class="w-10 h-10 rounded-lg bg-pri-50 flex items-center justify-center text-pri-600 hover:bg-pri-100 transition"><i class="fas fa-arrow-left"></i></button>
+<div class="w-10 h-10 bg-pri-600 rounded-lg flex items-center justify-center"><i class="fas fa-paw text-white"></i></div>
+<h2 class="text-xl font-display font-800 text-pri-900">Create Account</h2>
+</div>
+<div class="space-y-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Full Name</label><input type="text" id="reg-name" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" placeholder="Your full name"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Phone</label><input type="tel" id="reg-phone" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" placeholder="Phone number"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Address</label><textarea id="reg-address" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" rows="2" placeholder="Delivery address"></textarea></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Username</label><input type="text" id="reg-username" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" placeholder="Choose username"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Password</label><input type="password" id="reg-password" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm" placeholder="Create password"></div>
+<button onclick="handleRegister()" class="btn-primary w-full py-3 rounded-xl font-600 text-sm mt-2"><i class="fas fa-user-plus mr-2"></i>Create Account</button>
+</div>
+</div>
+</div>
+
+<!-- STORE PAGE (Customer) -->
+<div id="page-store" class="page min-h-screen bg-gray-50">
+<div id="store-header" class="bg-white shadow-sm sticky top-0 z-40"></div>
+<div id="store-content" class="max-w-7xl mx-auto px-4 py-6"></div>
+</div>
+<div id="cart-overlay" class="fixed inset-0 bg-black/40 z-50 hidden" onclick="toggleCart()"></div>
+<div id="cart-drawer" class="cart-drawer fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl flex flex-col"></div>
+
+<!-- DASHBOARD (Admin/Branch) -->
+<div id="page-dashboard" class="page min-h-screen flex">
+<aside id="sidebar" class="sidebar w-64 min-h-screen bg-gradient-to-b from-pri-900 to-pri-950 text-white flex flex-col fixed lg:relative">
+<div id="sidebar-header" class="p-5 border-b border-white/10"></div>
+<nav id="sidebar-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+<div id="sidebar-footer" class="p-4 border-t border-white/10"></div>
+</aside>
+<div class="flex-1 flex flex-col min-h-screen lg:ml-0">
+<header id="topbar" class="bg-white shadow-sm px-6 py-4 flex items-center justify-between sticky top-0 z-30"></header>
+<main id="dash-content" class="flex-1 p-6 overflow-y-auto"></main>
+</div>
+</div>
+<div id="mobile-overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+<script>
+/* ============================================================
+   DATA LAYER - localStorage CRUD Operations
+   ============================================================ */
+const DB_KEYS = {users:'mp_users',branches:'mp_branches',products:'mp_products',sales:'mp_sales',consultations:'mp_consultations',orders:'mp_orders',stockMovements:'mp_stock',session:'mp_session',cart:'mp_cart'};
+
+function genId(){return Date.now().toString(36)+Math.random().toString(36).substr(2,9)}
+function getDB(key){try{return JSON.parse(localStorage.getItem(key))||[]}catch(e){return[]}}
+function setDB(key,data){localStorage.setItem(key,JSON.stringify(data))}
+function getVal(key){try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}}
+function setVal(key,val){localStorage.setItem(key,JSON.stringify(val))}
+
+async function hashPwd(pwd){const enc=new TextEncoder();const data=enc.encode(pwd+'_mashva_salt_2024_x');const hash=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+
+function sanitize(str){if(!str)return '';const d=document.createElement('div');d.textContent=str;return d.innerHTML}
+
+/* ============================================================
+   SEED DATA - Initial dataset
+   ============================================================ */
+function seedData(){
+if(getDB(DB_KEYS.users).length>0)return;
+const branches=[
+{id:'br1',name:'Mashva Pets - MG Road',address:'123 MG Road, Bangalore',phone:'9876543210',createdAt:new Date().toISOString()},
+{id:'br2',name:'Mashva Pets - Indiranagar',address:'456 Indiranagar, Bangalore',phone:'9876543211',createdAt:new Date().toISOString()},
+{id:'br3',name:'Mashva Pets - Koramangala',address:'789 Koramangala, Bangalore',phone:'9876543212',createdAt:new Date().toISOString()}
+];
+const users=[
+{id:'u1',username:'admin',password:'admin123',name:'Super Admin',role:'admin',branchId:null,createdAt:new Date().toISOString()},
+{id:'u2',username:'mgr1',password:'mgr123',name:'Rajesh Kumar',role:'branch',branchId:'br1',createdAt:new Date().toISOString()},
+{id:'u3',username:'mgr2',password:'mgr123',name:'Priya Sharma',role:'branch',branchId:'br2',createdAt:new Date().toISOString()},
+{id:'u4',username:'mgr3',password:'mgr123',name:'Amit Patel',role:'branch',branchId:'br3',createdAt:new Date().toISOString()}
+];
+const categories=['Pet Food','Medicine','Accessories','Toys','Grooming'];
+const products=[];
+const productTemplates=[
+{name:'Royal Canin Dog Food 3kg',cat:'Pet Food',price:1850,img:'dogfood1'},
+{name:'Pedigree Puppy Food 1.2kg',cat:'Pet Food',price:420,img:'dogfood2'},
+{name:'Whiskas Cat Food 1kg',cat:'Pet Food',price:350,img:'catfood1'},
+{name:'Me-O Cat Food 1.1kg',cat:'Pet Food',price:310,img:'catfood2'},
+{name:'Tetra Fish Food 100g',cat:'Pet Food',price:180,img:'fishfood'},
+{name:'ZuPreem Bird Food 500g',cat:'Pet Food',price:450,img:'birdfood'},
+{name:'Deworming Tablets (Pack of 4)',cat:'Medicine',price:220,img:'med1'},
+{name:'Tick & Flea Spray 200ml',cat:'Medicine',price:380,img:'med2'},
+{name:'Pet Vitamins Liquid 120ml',cat:'Medicine',price:290,img:'med3'},
+{name:'Antiseptic Cream 50g',cat:'Medicine',price:160,img:'med4'},
+{name:'Nylon Dog Collar (Large)',cat:'Accessories',price:350,img:'acc1'},
+{name:'Retractable Dog Leash',cat:'Accessories',price:520,img:'acc2'},
+{name:'Stainless Steel Bowl Set',cat:'Accessories',price:280,img:'acc3'},
+{name:'Pet Bed - Medium',cat:'Accessories',price:1200,img:'acc4'},
+{name:'Bird Cage - Large',cat:'Accessories',price:2800,img:'acc5'},
+{name:'Rubber Ball Toy',cat:'Toys',price:150,img:'toy1'},
+{name:'Rope Pull Toy',cat:'Toys',price:200,img:'toy2'},
+{name:'Chew Bone Toy',cat:'Toys',price:120,img:'toy3'},
+{name:'Cat Feather Wand',cat:'Toys',price:180,img:'toy4'},
+{name:'Pet Shampoo 500ml',cat:'Grooming',price:320,img:'groom1'},
+{name:'De-shedding Brush',cat:'Grooming',price:450,img:'groom2'},
+{name:'Nail Clipper Set',cat:'Grooming',price:280,img:'groom3'},
+{name:'Pet Wipes (Pack of 50)',cat:'Grooming',price:190,img:'groom4'}
+];
+branches.forEach(br=>{
+productTemplates.forEach((pt,i)=>{
+products.push({id:genId(),branchId:br.id,name:pt.name,category:pt.cat,price:pt.price,stock:Math.floor(Math.random()*50)+10,minStock:5,image:`https://picsum.photos/seed/${pt.img}${br.id}/300/300`,createdAt:new Date().toISOString()});
+});
+});
+// Seed some past sales
+const sales=[];
+branches.forEach(br=>{
+const brProducts=products.filter(p=>p.branchId===br.id);
+for(let i=0;i<15;i++){
+const numItems=Math.floor(Math.random()*3)+1;
+const items=[];
+for(let j=0;j<numItems;j++){
+const prod=brProducts[Math.floor(Math.random()*brProducts.length)];
+const qty=Math.floor(Math.random()*3)+1;
+items.push({productId:prod.id,name:prod.name,price:prod.price,qty});
+}
+const total=items.reduce((s,it)=>s+it.price*it.qty,0);
+const d=new Date();d.setDate(d.getDate()-Math.floor(Math.random()*30));
+sales.push({id:genId(),branchId:br.id,items,total,paymentMethod:['Cash','Card','UPI'][Math.floor(Math.random()*3)],type:'product',staffId:br.id==='br1'?'u2':br.id==='br2'?'u3':'u4',createdAt:d.toISOString()});
+}
+});
+// Seed consultations
+const consultations=[
+{id:genId(),branchId:'br1',petName:'Buddy',petType:'Dog',breed:'Golden Retriever',ownerName:'Suresh M',doctorName:'Dr. Ramesh',fees:500,notes:'Annual vaccination due',status:'completed',createdAt:new Date(Date.now()-86400000*2).toISOString()},
+{id:genId(),branchId:'br1',petName:'Whiskers',petType:'Cat',breed:'Persian',ownerName:'Anita K',doctorName:'Dr. Ramesh',fees:400,notes:'Skin infection treatment',status:'completed',createdAt:new Date(Date.now()-86400000*5).toISOString()},
+{id:genId(),branchId:'br2',petName:'Max',petType:'Dog',breed:'Labrador',ownerName:'Vikram S',doctorName:'Dr. Priya',fees:600,notes:'General checkup',status:'completed',createdAt:new Date(Date.now()-86400000*1).toISOString()}
+];
+// Seed stock movements
+const stockMovements=[];
+products.slice(0,30).forEach(p=>{
+stockMovements.push({id:genId(),branchId:p.branchId,productId:p.id,type:'incoming',qty:p.stock,notes:'Initial stock',createdAt:new Date(Date.now()-86400000*30).toISOString()});
+});
+// Seed pending online orders
+const orders=[
+{id:genId(),customerId:'c1',customerName:'Deepak R',customerPhone:'9988776655',customerAddress:'HSR Layout, Bangalore',branchId:'br1',items:[{productId:products[0].id,name:products[0].name,price:products[0].price,qty:1},{productId:products[6].id,name:products[6].name,price:products[6].price,qty:2}],total:products[0].price+products[6].price*2,status:'pending',createdAt:new Date(Date.now()-3600000).toISOString()},
+{id:genId(),customerId:'c2',customerName:'Meera J',customerPhone:'9876501234',customerAddress:'Whitefield, Bangalore',branchId:'br1',items:[{productId:products[2].id,name:products[2].name,price:products[2].price,qty:3}],total:products[2].price*3,status:'pending',createdAt:new Date(Date.now()-7200000).toISOString()}
+];
+setDB(DB_KEYS.branches,branches);
+setDB(DB_KEYS.users,users);
+setDB(DB_KEYS.products,products);
+setDB(DB_KEYS.sales,sales);
+setDB(DB_KEYS.consultations,consultations);
+setDB(DB_KEYS.stockMovements,stockMovements);
+setDB(DB_KEYS.orders,orders);
+}
+
+/* ============================================================
+   AUTH LAYER
+   ============================================================ */
+let currentUser=null;
+let loginRole='admin';
+
+function setLoginRole(role){
+loginRole=role;
+document.querySelectorAll('.login-tab').forEach(t=>{t.classList.remove('bg-pri-600','text-white');t.classList.add('text-pri-700')});
+document.getElementById('tab-'+role).classList.add('bg-pri-600','text-white');document.getElementById('tab-'+role).classList.remove('text-pri-700');
+document.getElementById('login-branch-select').classList.toggle('hidden',role!=='branch');
+if(role==='branch'){
+const branches=getDB(DB_KEYS.branches);
+document.getElementById('login-branch').innerHTML=branches.map(b=>`<option value="${b.id}">${sanitize(b.name)}</option>`).join('');
+}
+}
+
+function togglePwdVisibility(){
+const inp=document.getElementById('login-password');
+const eye=document.getElementById('pwd-eye');
+if(inp.type==='password'){inp.type='text';eye.className='fas fa-eye-slash'}else{inp.type='password';eye.className='fas fa-eye'}
+}
+
+async function handleLogin(){
+const username=sanitize(document.getElementById('login-username').value.trim());
+const password=document.getElementById('login-password').value;
+if(!username||!password)return toast('Please fill all fields','error');
+const users=getDB(DB_KEYS.users);
+const hashed=await hashPwd(password);
+let user=users.find(u=>u.username===username);
+if(!user){toast('Invalid username or password','error');return}
+if(loginRole==='admin'&&user.role!=='admin'){toast('Not an admin account','error');return}
+if(loginRole==='branch'){
+if(user.role!=='branch'){toast('Not a branch account','error');return}
+const selBranch=document.getElementById('login-branch').value;
+if(user.branchId!==selBranch){toast('You are not assigned to this branch','error');return}
+}
+if(loginRole==='customer'&&user.role!=='customer'){toast('Not a customer account','error');return}
+// Verify password by comparing hashes
+const userHashed=await hashPwd(user.password);
+if(hashed!==userHashed){toast('Invalid username or password','error');return}
+const session={userId:user.id,token:genId(),expiresAt:Date.now()+28800000,role:user.role};
+setVal(DB_KEYS.session,session);
+currentUser=user;
+document.getElementById('login-username').value='';document.getElementById('login-password').value='';
+toast('Welcome back, '+sanitize(user.name)+'!','success');
+if(user.role==='customer')navigate('store');else navigate('dashboard');
+}
+
+async function handleRegister(){
+const name=sanitize(document.getElementById('reg-name').value.trim());
+const phone=sanitize(document.getElementById('reg-phone').value.trim());
+const address=sanitize(document.getElementById('reg-address').value.trim());
+const username=sanitize(document.getElementById('reg-username').value.trim());
+const password=document.getElementById('reg-password').value;
+if(!name||!phone||!address||!username||!password)return toast('Please fill all fields','error');
+if(password.length<4)return toast('Password must be at least 4 characters','error');
+const users=getDB(DB_KEYS.users);
+if(users.find(u=>u.username===username))return toast('Username already taken','error');
+const user={id:genId(),username,password,name,phone,address,role:'customer',branchId:null,createdAt:new Date().toISOString()};
+users.push(user);setDB(DB_KEYS.users,users);
+toast('Account created! Please login.','success');
+showPage('page-login');setLoginRole('customer');
+}
+
+function logout(){
+localStorage.removeItem(DB_KEYS.session);currentUser=null;showPage('page-login');toast('Logged out','info');
+}
+
+function checkSession(){
+const session=getVal(DB_KEYS.session);
+if(!session)return false;
+if(Date.now()>session.expiresAt){localStorage.removeItem(DB_KEYS.session);return false}
+const users=getDB(DB_KEYS.users);
+const user=users.find(u=>u.id===session.userId);
+if(!user)return false;
+currentUser=user;return true;
+}
+
+/* ============================================================
+   UI UTILITIES
+   ============================================================ */
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function toast(msg,type='info'){
+const colors={success:'bg-green-600',error:'bg-red-600',info:'bg-pri-600',warning:'bg-amber-600'};
+const icons={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle',warning:'fa-exclamation-triangle'};
+const el=document.createElement('div');
+el.className=`toast ${colors[type]} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-500 min-w-[280px]`;
+el.innerHTML=`<i class="fas ${icons[type]}"></i><span>${msg}</span>`;
+document.getElementById('toast-container').appendChild(el);
+setTimeout(()=>el.remove(),3000);
+}
+
+function showModal(html){
+document.getElementById('modal-box').innerHTML=html;
+document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function hideModal(){document.getElementById('modal-overlay').classList.add('hidden')}
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target.id==='modal-overlay')hideModal()});
+
+function toggleSidebar(){
+document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('mobile-overlay').classList.toggle('hidden');
+}
+
+function toggleCart(){
+document.getElementById('cart-drawer').classList.toggle('open');
+document.getElementById('cart-overlay').classList.toggle('hidden');
+if(document.getElementById('cart-drawer').classList.contains('open'))renderCartDrawer();
+}
+
+function formatCurrency(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function formatDate(d){if(!d)return'-';return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function formatDateTime(d){if(!d)return'-';return new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function statusBadge(s){
+const m={pending:'bg-amber-100 text-amber-700',accepted:'bg-blue-100 text-blue-700',rejected:'bg-red-100 text-red-700',delivered:'bg-green-100 text-green-700',completed:'bg-green-100 text-green-700',cancelled:'bg-gray-100 text-gray-600'};
+return `<span class="badge ${m[s]||'bg-gray-100 text-gray-600'}">${s?s.charAt(0).toUpperCase()+s.slice(1):'-'}</span>`;
+}
+
+let chartInstances=[];
+function destroyCharts(){chartInstances.forEach(c=>c.destroy());chartInstances=[]}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+let currentDashPage='';
+
+function navigate(target){
+if(target==='store'){
+showPage('page-store');renderStore();return;
+}
+showPage('page-dashboard');
+if(currentUser.role==='admin'){
+renderSidebar('admin');
+if(!currentDashPage||!['admin-dashboard','admin-branches','admin-staff'].includes(currentDashPage))currentDashPage='admin-dashboard';
+}else{
+renderSidebar('branch');
+if(!currentDashPage||!['branch-dashboard','branch-pos','branch-products','branch-warehouse','branch-orders','branch-consultations','branch-analytics'].includes(currentDashPage))currentDashPage='branch-dashboard';
+}
+renderDashPage(currentDashPage);
+}
+
+function renderSidebar(role){
+const hdr=document.getElementById('sidebar-header');
+const nav=document.getElementById('sidebar-nav');
+const ftr=document.getElementById('sidebar-footer');
+hdr.innerHTML=`<div class="flex items-center gap-3"><div class="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center"><i class="fas fa-paw text-lg"></i></div><div><h1 class="font-display font-800 text-lg leading-tight">Mashva Pets</h1><p class="text-pri-300 text-xs">${role==='admin'?'Admin Panel':'Branch Panel'}</p></div></div>`;
+
+let links=[];
+if(role==='admin'){
+links=[{id:'admin-dashboard',icon:'fa-chart-pie',label:'Dashboard'},{id:'admin-branches',icon:'fa-building',label:'Branches'},{id:'admin-staff',icon:'fa-users-gear',label:'Staff Management'}];
+}else{
+const lowStock=getDB(DB_KEYS.products).filter(p=>p.branchId===currentUser.branchId&&p.stock<=p.minStock).length;
+links=[{id:'branch-dashboard',icon:'fa-chart-pie',label:'Dashboard'},{id:'branch-pos',icon:'fa-cash-register',label:'POS / Billing'},{id:'branch-products',icon:'fa-boxes-stacked',label:'Products'},{id:'branch-warehouse',icon:'fa-warehouse',label:'Warehouse'},{id:'branch-orders',icon:'fa-truck',label:'Online Orders',badge:getDB(DB_KEYS.orders).filter(o=>o.branchId===currentUser.branchId&&o.status==='pending').length},{id:'branch-consultations',icon:'fa-stethoscope',label:'Clinic'},{id:'branch-analytics',icon:'fa-chart-line',label:'Analytics'}];
+}
+nav.innerHTML=links.map(l=>`<button onclick="currentDashPage='${l.id}';renderDashPage('${l.id}');document.getElementById('sidebar').classList.remove('open');document.getElementById('mobile-overlay').classList.add('hidden')" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-sm font-500 text-pri-200 ${currentDashPage===l.id?'active':''}"><i class="fas ${l.icon} w-5 text-center"></i><span>${l.label}</span>${l.badge?`<span class="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">${l.badge}</span>`:''}</button>`).join('');
+
+const branch=getDB(DB_KEYS.branches).find(b=>b.id===currentUser.branchId);
+ftr.innerHTML=`<div class="flex items-center gap-3"><div class="w-9 h-9 bg-white/15 rounded-lg flex items-center justify-center text-sm font-700">${sanitize(currentUser.name.charAt(0))}</div><div class="flex-1 min-w-0"><p class="text-sm font-600 truncate">${sanitize(currentUser.name)}</p><p class="text-xs text-pri-300 truncate">${branch?sanitize(branch.name):'Admin'}</p></div><button onclick="logout()" class="text-pri-300 hover:text-white transition" title="Logout"><i class="fas fa-right-from-bracket"></i></button></div>`;
+}
+
+function renderTopbar(title){
+const pendingOrders=getDB(DB_KEYS.orders).filter(o=>o.branchId===currentUser.branchId&&o.status==='pending').length;
+document.getElementById('topbar').innerHTML=`
+<div class="flex items-center gap-3">
+<button onclick="toggleSidebar()" class="lg:hidden w-10 h-10 rounded-lg bg-pri-50 flex items-center justify-center text-pri-600"><i class="fas fa-bars"></i></button>
+<h2 class="text-lg font-display font-700 text-gray-900">${title}</h2>
+</div>
+<div class="flex items-center gap-3">
+ ${currentUser.role==='branch'?`<div class="relative"><button onclick="currentDashPage='branch-orders';renderDashPage('branch-orders');renderSidebar('branch')" class="w-10 h-10 rounded-lg bg-pri-50 flex items-center justify-center text-pri-600 hover:bg-pri-100 transition relative"><i class="fas fa-bell"></i>${pendingOrders?`<span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">${pendingOrders}</span>`:''}</button></div>`:''}
+<div class="w-9 h-9 bg-pri-600 rounded-lg flex items-center justify-center text-white text-sm font-700">${sanitize(currentUser.name.charAt(0))}</div>
+</div>`;
+}
+
+function renderDashPage(page){
+destroyCharts();
+const titles={};
+document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+document.querySelectorAll('.sidebar-link').forEach(l=>{if(l.textContent.trim()&&(page.includes('dashboard')&&l.textContent.includes('Dashboard'))||(page.includes('pos')&&l.textContent.includes('POS'))||(page.includes('product')&&!page.includes('warehouse')&&l.textContent.includes('Products'))||(page.includes('warehouse')&&l.textContent.includes('Warehouse'))||(page.includes('order')&&l.textContent.includes('Online'))||(page.includes('consult')&&l.textContent.includes('Clinic'))||(page.includes('analytic')&&l.textContent.includes('Analytics'))||(page.includes('branch')&&l.textContent.includes('Branch'))||(page.includes('staff')&&l.textContent.includes('Staff')))l.classList.add('active')});
+renderSidebar(currentUser.role);
+
+switch(page){
+case'admin-dashboard':renderTopbar('Dashboard');renderAdminDashboard();break;
+case'admin-branches':renderTopbar('Branch Management');renderAdminBranches();break;
+case'admin-staff':renderTopbar('Staff Management');renderAdminStaff();break;
+case'branch-dashboard':renderTopbar('Dashboard');renderBranchDashboard();break;
+case'branch-pos':renderTopbar('POS / Billing');renderBranchPOS();break;
+case'branch-products':renderTopbar('Product Management');renderBranchProducts();break;
+case'branch-warehouse':renderTopbar('Warehouse');renderBranchWarehouse();break;
+case'branch-orders':renderTopbar('Online Orders');renderBranchOrders();break;
+case'branch-consultations':renderTopbar('Clinic Consultations');renderBranchConsultations();break;
+case'branch-analytics':renderTopbar('Analytics');renderBranchAnalytics();break;
+}
+}
+
+/* ============================================================
+   ADMIN PAGES
+   ============================================================ */
+function renderAdminDashboard(){
+const branches=getDB(DB_KEYS.branches);
+const products=getDB(DB_KEYS.products);
+const sales=getDB(DB_KEYS.sales);
+const orders=getDB(DB_KEYS.orders);
+const totalRevenue=sales.reduce((s,x)=>s+x.total,0);
+const totalProducts=products.length;
+const totalOrders=orders.length;
+const pendingOrders=orders.filter(o=>o.status==='pending').length;
+
+document.getElementById('dash-content').innerHTML=`
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+<div class="stat-card bg-white rounded-xl p-5 border border-pri-100"><div class="flex items-center justify-between mb-3"><div class="w-11 h-11 bg-pri-100 rounded-xl flex items-center justify-center text-pri-600"><i class="fas fa-building text-lg"></i></div><span class="text-xs font-600 text-green-600 bg-green-50 px-2 py-1 rounded-full">Active</span></div><p class="text-2xl font-display font-800 text-gray-900">${branches.length}</p><p class="text-sm text-gray-500 mt-1">Total Branches</p></div>
+<div class="stat-card bg-white rounded-xl p-5 border border-pri-100"><div class="flex items-center justify-between mb-3"><div class="w-11 h-11 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600"><i class="fas fa-indian-rupee-sign text-lg"></i></div></div><p class="text-2xl font-display font-800 text-gray-900">${formatCurrency(totalRevenue)}</p><p class="text-sm text-gray-500 mt-1">Total Revenue</p></div>
+<div class="stat-card bg-white rounded-xl p-5 border border-pri-100"><div class="flex items-center justify-between mb-3"><div class="w-11 h-11 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600"><i class="fas fa-box text-lg"></i></div></div><p class="text-2xl font-display font-800 text-gray-900">${totalProducts}</p><p class="text-sm text-gray-500 mt-1">Total Products</p></div>
+<div class="stat-card bg-white rounded-xl p-5 border border-pri-100"><div class="flex items-center justify-between mb-3"><div class="w-11 h-11 bg-red-100 rounded-xl flex items-center justify-center text-red-600"><i class="fas fa-truck text-lg"></i></div>${pendingOrders?`<span class="pulse-dot w-2.5 h-2.5 bg-red-500 rounded-full"></span>`:''}</div><p class="text-2xl font-display font-800 text-gray-900">${pendingOrders}/${totalOrders}</p><p class="text-sm text-gray-500 mt-1">Pending Orders</p></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="bg-white rounded-xl p-6 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Branches Overview</h3><div class="space-y-3">${branches.map(b=>{const brSales=sales.filter(s=>s.branchId===b.id);const rev=brSales.reduce((s,x)=>s+x.total,0);const brProds=products.filter(p=>p.branchId===b.id).length;return`<div class="flex items-center gap-4 p-3 bg-pri-50 rounded-xl"><div class="w-10 h-10 bg-pri-600 rounded-lg flex items-center justify-center text-white text-sm"><i class="fas fa-store"></i></div><div class="flex-1"><p class="text-sm font-600 text-gray-900">${sanitize(b.name)}</p><p class="text-xs text-gray-500">${brProds} products &middot; ${brSales.length} sales</p></div><p class="text-sm font-700 text-pri-700">${formatCurrency(rev)}</p></div>`}).join('')}</div></div>
+<div class="bg-white rounded-xl p-6 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Recent Orders</h3><div class="space-y-3">${orders.slice(-5).reverse().map(o=>{const br=branches.find(b=>b.id===o.branchId);return`<div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl"><div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600"><i class="fas fa-receipt"></i></div><div class="flex-1"><p class="text-sm font-600 text-gray-900">${sanitize(o.customerName)}</p><p class="text-xs text-gray-500">${br?sanitize(br.name):'-'} &middot; ${formatDate(o.createdAt)}</p></div><div class="text-right">${statusBadge(o.status)}<p class="text-xs font-600 text-gray-700 mt-1">${formatCurrency(o.total)}</p></div></div>`}).join('')||'<p class="text-sm text-gray-400 text-center py-6">No orders yet</p>'}</div></div>
+</div>`;
+}
+
+function renderAdminBranches(){
+const branches=getDB(DB_KEYS.branches);
+const users=getDB(DB_KEYS.users);
+document.getElementById('dash-content').innerHTML=`
+<div class="flex justify-between items-center mb-6"><p class="text-sm text-gray-500">${branches.length} branches</p><button onclick="showBranchModal()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-600"><i class="fas fa-plus mr-2"></i>Add Branch</button></div>
+<div class="bg-white rounded-xl border border-pri-100 overflow-hidden">
+<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pri-50 text-left"><th class="px-5 py-3 font-600 text-pri-800">Branch Name</th><th class="px-5 py-3 font-600 text-pri-800">Address</th><th class="px-5 py-3 font-600 text-pri-800">Phone</th><th class="px-5 py-3 font-600 text-pri-800">Staff</th><th class="px-5 py-3 font-600 text-pri-800">Actions</th></tr></thead><tbody>${branches.map(b=>{const staff=users.filter(u=>u.branchId===b.id&&u.role==='branch');return`<tr class="table-row border-t border-gray-100"><td class="px-5 py-4 font-600 text-gray-900">${sanitize(b.name)}</td><td class="px-5 py-4 text-gray-600">${sanitize(b.address)}</td><td class="px-5 py-4 text-gray-600">${sanitize(b.phone)}</td><td class="px-5 py-4">${staff.map(s=>`<span class="badge bg-pri-100 text-pri-700 mr-1">${sanitize(s.name)}</span>`).join('')||'<span class="text-gray-400">None</span>'}</td><td class="px-5 py-4"><button onclick="showBranchModal('${b.id}')" class="text-pri-600 hover:text-pri-800 mr-3" title="Edit"><i class="fas fa-edit"></i></button><button onclick="deleteBranch('${b.id}')" class="text-red-500 hover:text-red-700" title="Delete"><i class="fas fa-trash"></i></button></td></tr>`}).join('')}</tbody></table></div>
+</div>`;
+}
+
+function showBranchModal(id){
+const branches=getDB(DB_KEYS.branches);
+const b=id?branches.find(x=>x.id===id):null;
+showModal(`
+<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">${b?'Edit':'Add'} Branch</h3>
+<div class="space-y-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Branch Name</label><input id="m-branch-name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${b?sanitize(b.name):''}"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Address</label><textarea id="m-branch-addr" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" rows="2">${b?sanitize(b.address):''}</textarea></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Phone</label><input id="m-branch-phone" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${b?sanitize(b.phone):''}"></div>
+<div class="flex gap-3 pt-2"><button onclick="saveBranch('${id||''}')" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Save</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div>
+</div></div>`);
+}
+
+function saveBranch(id){
+const name=sanitize(document.getElementById('m-branch-name').value.trim());
+const address=sanitize(document.getElementById('m-branch-addr').value.trim());
+const phone=sanitize(document.getElementById('m-branch-phone').value.trim());
+if(!name||!address||!phone)return toast('Please fill all fields','error');
+const branches=getDB(DB_KEYS.branches);
+if(id){const b=branches.find(x=>x.id===id);if(b){b.name=name;b.address=address;b.phone=phone}}
+else{branches.push({id:genId(),name,address,phone,createdAt:new Date().toISOString()})}
+setDB(DB_KEYS.branches,branches);hideModal();toast('Branch saved','success');renderAdminBranches();
+}
+
+function deleteBranch(id){
+showModal(`<div class="p-6 text-center"><div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i></div><h3 class="text-lg font-display font-700 text-gray-900 mb-2">Delete Branch?</h3><p class="text-sm text-gray-500 mb-6">This will also remove all associated products, sales, and staff assignments.</p><div class="flex gap-3"><button onclick="confirmDeleteBranch('${id}')" class="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-600 flex-1 hover:bg-red-700">Delete</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div></div>`);
+}
+function confirmDeleteBranch(id){
+let branches=getDB(DB_KEYS.branches).filter(b=>b.id!==id);
+let products=getDB(DB_KEYS.products).filter(p=>p.branchId!==id);
+let sales=getDB(DB_KEYS.sales).filter(s=>s.branchId!==id);
+let users=getDB(DB_KEYS.users);users.forEach(u=>{if(u.branchId===id)u.branchId=null});setDB(DB_KEYS.branches,branches);setDB(DB_KEYS.products,products);setDB(DB_KEYS.sales,sales);setDB(DB_KEYS.users,users);
+hideModal();toast('Branch deleted','success');renderAdminBranches();
+}
+
+function renderAdminStaff(){
+const users=getDB(DB_KEYS.users).filter(u=>u.role!=='customer');
+const branches=getDB(DB_KEYS.branches);
+document.getElementById('dash-content').innerHTML=`
+<div class="flex justify-between items-center mb-6"><p class="text-sm text-gray-500">${users.length} staff members</p><button onclick="showStaffModal()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-600"><i class="fas fa-plus mr-2"></i>Add Staff</button></div>
+<div class="bg-white rounded-xl border border-pri-100 overflow-hidden">
+<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pri-50 text-left"><th class="px-5 py-3 font-600 text-pri-800">Name</th><th class="px-5 py-3 font-600 text-pri-800">Username</th><th class="px-5 py-3 font-600 text-pri-800">Role</th><th class="px-5 py-3 font-600 text-pri-800">Branch</th><th class="px-5 py-3 font-600 text-pri-800">Actions</th></tr></thead><tbody>${users.map(u=>{const br=branches.find(b=>b.id===u.branchId);return`<tr class="table-row border-t border-gray-100"><td class="px-5 py-4"><div class="flex items-center gap-3"><div class="w-9 h-9 bg-pri-100 rounded-lg flex items-center justify-center text-pri-700 font-700 text-sm">${sanitize(u.name.charAt(0))}</div><span class="font-600 text-gray-900">${sanitize(u.name)}</span></div></td><td class="px-5 py-4 text-gray-600">${sanitize(u.username)}</td><td class="px-5 py-4"><span class="badge ${u.role==='admin'?'bg-purple-100 text-purple-700':'bg-pri-100 text-pri-700'}">${u.role==='admin'?'Admin':'Branch Manager'}</span></td><td class="px-5 py-4 text-gray-600">${br?sanitize(br.name):'<span class="text-gray-400">None</span>'}</td><td class="px-5 py-4">${u.role!=='admin'?`<button onclick="showStaffModal('${u.id}')" class="text-pri-600 hover:text-pri-800 mr-3"><i class="fas fa-edit"></i></button><button onclick="deleteStaff('${u.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>`:'-'}</td></tr>`}).join('')}</tbody></table></div>
+</div>`;
+}
+
+function showStaffModal(id){
+const users=getDB(DB_KEYS.users);
+const u=id?users.find(x=>x.id===id):null;
+const branches=getDB(DB_KEYS.branches);
+showModal(`
+<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">${u?'Edit':'Add'} Staff</h3>
+<div class="space-y-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Full Name</label><input id="m-staff-name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${u?sanitize(u.name):''}"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Username</label><input id="m-staff-user" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${u?sanitize(u.username):''}" ${u?'readonly':''}></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Password ${u?'(leave blank to keep)':''}</label><input type="password" id="m-staff-pwd" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" placeholder="${u?'Keep current':'Set password'}"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Assign Branch</label><select id="m-staff-branch" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white"><option value="">-- Select Branch --</option>${branches.map(b=>`<option value="${b.id}" ${u&&u.branchId===b.id?'selected':''}>${sanitize(b.name)}</option>`).join('')}</select></div>
+<div class="flex gap-3 pt-2"><button onclick="saveStaff('${id||''}')" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Save</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div>
+</div></div>`);
+}
+
+function saveStaff(id){
+const name=sanitize(document.getElementById('m-staff-name').value.trim());
+const username=sanitize(document.getElementById('m-staff-user').value.trim());
+const pwd=document.getElementById('m-staff-pwd').value;
+const branchId=document.getElementById('m-staff-branch').value;
+if(!name||!username)return toast('Name and username required','error');
+if(!id&&!pwd)return toast('Password required','error');
+const users=getDB(DB_KEYS.users);
+if(id){const u=users.find(x=>x.id===id);if(u){u.name=name;if(pwd)u.password=pwd;u.branchId=branchId||null}}
+else{if(users.find(u=>u.username===username))return toast('Username taken','error');users.push({id:genId(),username,password:pwd,name,role:'branch',branchId:branchId||null,createdAt:new Date().toISOString()})}
+setDB(DB_KEYS.users,users);hideModal();toast('Staff saved','success');renderAdminStaff();
+}
+
+function deleteStaff(id){
+showModal(`<div class="p-6 text-center"><div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-user-slash text-red-600 text-2xl"></i></div><h3 class="text-lg font-display font-700 text-gray-900 mb-2">Remove Staff?</h3><p class="text-sm text-gray-500 mb-6">This staff member will lose access immediately.</p><div class="flex gap-3"><button onclick="confirmDeleteStaff('${id}')" class="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Remove</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div></div>`);
+}
+function confirmDeleteStaff(id){setDB(DB_KEYS.users,getDB(DB_KEYS.users).filter(u=>u.id!==id));hideModal();toast('Staff removed','success');renderAdminStaff();}
+
+/* ============================================================
+   BRANCH PAGES
+   ============================================================ */
+function renderBranchDashboard(){
+const bid=currentUser.branchId;
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===bid);
+const sales=getDB(DB_KEYS.sales).filter(s=>s.branchId===bid);
+const orders=getDB(DB_KEYS.orders).filter(o=>o.branchId===bid);
+const consultations=getDB(DB_KEYS.consultations).filter(c=>c.branchId===bid);
+const today=new Date().toDateString();
+const todaySales=sales.filter(s=>new Date(s.createdAt).toDateString()===today);
+const todayRevenue=todaySales.reduce((s,x)=>s+x.total,0);
+const totalRevenue=sales.reduce((s,x)=>s+x.total,0);
+const lowStock=products.filter(p=>p.stock<=p.minStock);
+const pendingOrders=orders.filter(o=>o.status==='pending');
+const branch=getDB(DB_KEYS.branches).find(b=>b.id===bid);
+
+document.getElementById('dash-content').innerHTML=`
+<div class="bg-gradient-to-r from-pri-700 to-pri-900 rounded-2xl p-6 mb-6 text-white">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div><h3 class="text-lg font-display font-600 text-pri-200">Welcome back,</h3><h2 class="text-2xl font-display font-800">${sanitize(currentUser.name)}</h2><p class="text-pri-300 text-sm mt-1"><i class="fas fa-store mr-1"></i>${branch?sanitize(branch.name):''}</p></div>
+<div class="text-right"><p class="text-pri-200 text-sm">Today's Revenue</p><p class="text-3xl font-display font-900">${formatCurrency(todayRevenue)}</p></div>
+</div></div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600 mb-2"><i class="fas fa-indian-rupee-sign"></i></div><p class="text-xl font-display font-800 text-gray-900">${formatCurrency(totalRevenue)}</p><p class="text-xs text-gray-500">Total Revenue</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-pri-100 rounded-lg flex items-center justify-center text-pri-600 mb-2"><i class="fas fa-receipt"></i></div><p class="text-xl font-display font-800 text-gray-900">${sales.length}</p><p class="text-xs text-gray-500">Total Sales</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 ${lowStock.length?'bg-red-100 text-red-600':'bg-green-100 text-green-600'} rounded-lg flex items-center justify-center mb-2"><i class="fas fa-box"></i></div><p class="text-xl font-display font-800 text-gray-900">${lowStock.length}</p><p class="text-xs text-gray-500">Low Stock Items</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600 mb-2"><i class="fas fa-clock"></i></div><p class="text-xl font-display font-800 text-gray-900">${pendingOrders.length}</p><p class="text-xs text-gray-500">Pending Orders</p></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<div class="bg-white rounded-xl p-5 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Low Stock Alert</h3><div class="space-y-2 max-h-60 overflow-y-auto">${lowStock.length?lowStock.map(p=>`<div class="flex items-center justify-between p-2.5 bg-red-50 rounded-lg"><div class="flex items-center gap-3"><div class="w-8 h-8 bg-red-100 rounded flex items-center justify-center text-red-600 text-xs"><i class="fas fa-exclamation"></i></div><div><p class="text-sm font-600 text-gray-900">${sanitize(p.name)}</p><p class="text-xs text-gray-500">${sanitize(p.category)}</p></div></div><span class="text-sm font-700 text-red-600">${p.stock} left</span></div>`).join(''):'<p class="text-sm text-gray-400 text-center py-4">All stock levels are healthy</p>'}</div></div>
+<div class="bg-white rounded-xl p-5 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Recent Sales</h3><div class="space-y-2 max-h-60 overflow-y-auto">${sales.slice(-5).reverse().map(s=>`<div class="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg"><div><p class="text-sm font-600 text-gray-900">${s.items.map(i=>sanitize(i.name)).join(', ').substring(0,40)}${s.items.map(i=>i.name).join(', ').length>40?'...':''}</p><p class="text-xs text-gray-500">${formatDateTime(s.createdAt)} &middot; ${s.paymentMethod}</p></div><span class="text-sm font-700 text-pri-700">${formatCurrency(s.total)}</span></div>`).join('')||'<p class="text-sm text-gray-400 text-center py-4">No sales yet</p>'}</div></div>
+</div>`;
+}
+
+/* POS SYSTEM */
+let posCart=[];
+let posCategory='All';
+let posSearch='';
+
+function renderBranchPOS(){
+posCart=[];posCategory='All';posSearch='';
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===currentUser.branchId);
+const categories=['All',...new Set(products.map(p=>p.category))];
+document.getElementById('dash-content').innerHTML=`
+<div class="flex gap-6 h-[calc(100vh-140px)]">
+<div class="flex-1 flex flex-col min-w-0">
+<div class="flex flex-wrap gap-2 mb-4">${categories.map(c=>`<button onclick="posCategory='${c}';renderPOSProducts()" class="pos-category-btn px-4 py-2 rounded-lg text-sm font-600 border border-pri-200 ${c==='All'?'active':''}">${c}</button>`).join('')}</div>
+<div class="mb-4"><input type="text" oninput="posSearch=this.value;renderPOSProducts()" placeholder="Search products..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm"></div>
+<div id="pos-products" class="flex-1 overflow-y-auto grid grid-cols-2 xl:grid-cols-3 gap-3 content-start"></div>
+</div>
+<div class="w-96 bg-white rounded-xl border border-pri-100 flex flex-col shrink-0">
+<div class="p-4 border-b border-gray-100 flex items-center justify-between"><h3 class="font-display font-700 text-gray-900">Current Bill</h3><button onclick="posCart=[];renderPOSCart()" class="text-red-500 text-sm hover:underline">Clear</button></div>
+<div id="pos-cart" class="flex-1 overflow-y-auto p-4"></div>
+<div id="pos-totals" class="p-4 border-t border-gray-100"></div>
+</div>
+</div>`;
+renderPOSProducts();renderPOSCart();
+}
+
+function renderPOSProducts(){
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===currentUser.branchId);
+const filtered=products.filter(p=>(posCategory==='All'||p.category===posCategory)&&(posSearch===''||p.name.toLowerCase().includes(posSearch.toLowerCase())));
+document.getElementById('pos-products').innerHTML=filtered.map(p=>`<button onclick="addToPOSCart('${p.id}')" class="product-card-store bg-white rounded-xl border border-gray-100 p-3 text-left hover:border-pri-300 ${p.stock<=0?'opacity-50 pointer-events-none':''}"><img src="${p.image}" class="w-full h-24 object-cover rounded-lg mb-2 bg-pri-50" onerror="this.src='https://picsum.photos/seed/default/300/300'"><p class="text-sm font-600 text-gray-900 leading-tight mb-1 line-clamp-2">${sanitize(p.name)}</p><div class="flex items-center justify-between"><span class="text-sm font-700 text-pri-700">${formatCurrency(p.price)}</span><span class="text-xs ${p.stock<=p.minStock?'text-red-600 font-600':'text-gray-400'}">Stock: ${p.stock}</span></div></button>`).join('')||'<p class="text-sm text-gray-400 col-span-full text-center py-8">No products found</p>';
+}
+
+function addToPOSCart(pid){
+const products=getDB(DB_KEYS.products);
+const p=products.find(x=>x.id===pid);
+if(!p||p.stock<=0)return toast('Out of stock','error');
+const existing=posCart.find(x=>x.productId===pid);
+if(existing){if(existing.qty>=p.stock)return toast('Not enough stock','warning');existing.qty++}
+else posCart.push({productId:pid,name:p.name,price:p.price,qty:1,maxQty:p.stock});
+renderPOSCart();
+}
+
+function renderPOSCart(){
+const cartEl=document.getElementById('pos-cart');
+const totalsEl=document.getElementById('pos-totals');
+if(!cartEl)return;
+if(posCart.length===0){cartEl.innerHTML='<p class="text-sm text-gray-400 text-center py-8">Cart is empty</p>';totalsEl.innerHTML='';return}
+cartEl.innerHTML=posCart.map((item,i)=>`<div class="flex items-center gap-3 mb-3 p-2 bg-gray-50 rounded-lg"><div class="flex-1 min-w-0"><p class="text-sm font-600 text-gray-900 truncate">${sanitize(item.name)}</p><p class="text-xs text-gray-500">${formatCurrency(item.price)} each</p></div><div class="flex items-center gap-1"><button onclick="updatePOSQty(${i},-1)" class="w-7 h-7 rounded bg-white border border-gray-200 flex items-center justify-center text-sm hover:bg-pri-50">-</button><span class="w-8 text-center text-sm font-600">${item.qty}</span><button onclick="updatePOSQty(${i},1)" class="w-7 h-7 rounded bg-white border border-gray-200 flex items-center justify-center text-sm hover:bg-pri-50">+</button></div><p class="text-sm font-700 text-gray-900 w-20 text-right">${formatCurrency(item.price*item.qty)}</p></div>`).join('');
+const subtotal=posCart.reduce((s,i)=>s+i.price*i.qty,0);
+totalsEl.innerHTML=`
+<div class="space-y-2 mb-4"><div class="flex justify-between text-sm"><span class="text-gray-500">Subtotal</span><span class="font-600">${formatCurrency(subtotal)}</span></div><div class="flex justify-between text-sm"><span class="text-gray-500">Items</span><span class="font-600">${posCart.reduce((s,i)=>s+i.qty,0)}</span></div><div class="flex justify-between text-lg font-display font-800 border-t border-gray-100 pt-2"><span>Total</span><span class="text-pri-700">${formatCurrency(subtotal)}</span></div></div>
+<button onclick="showCheckoutModal()" class="btn-primary w-full py-3 rounded-xl font-600 text-sm"><i class="fas fa-check mr-2"></i>Process Payment</button>`;
+}
+
+function updatePOSQty(idx,delta){
+posCart[idx].qty+=delta;
+if(posCart[idx].qty<=0)posCart.splice(idx,1);
+else if(posCart[idx].qty>posCart[idx].maxQty){posCart[idx].qty=posCart[idx].maxQty;toast('Max stock reached','warning')}
+renderPOSCart();
+}
+
+function showCheckoutModal(){
+const total=posCart.reduce((s,i)=>s+i.price*i.qty,0);
+showModal(`<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">Process Payment</h3>
+<div class="text-center mb-6"><p class="text-sm text-gray-500">Total Amount</p><p class="text-4xl font-display font-900 text-pri-700">${formatCurrency(total)}</p></div>
+<div class="grid grid-cols-3 gap-3 mb-6">
+<button onclick="processSale('Cash')" class="p-4 bg-emerald-50 border-2 border-emerald-200 rounded-xl text-center hover:border-emerald-400 transition"><i class="fas fa-money-bill-wave text-emerald-600 text-xl mb-1"></i><p class="text-sm font-600 text-emerald-700">Cash</p></button>
+<button onclick="processSale('Card')" class="p-4 bg-blue-50 border-2 border-blue-200 rounded-xl text-center hover:border-blue-400 transition"><i class="fas fa-credit-card text-blue-600 text-xl mb-1"></i><p class="text-sm font-600 text-blue-700">Card</p></button>
+<button onclick="processSale('UPI')" class="p-4 bg-purple-50 border-2 border-purple-200 rounded-xl text-center hover:border-purple-400 transition"><i class="fas fa-qrcode text-purple-600 text-xl mb-1"></i><p class="text-sm font-600 text-purple-700">UPI</p></button>
+</div>
+<button onclick="hideModal()" class="btn-outline w-full py-2.5 rounded-xl text-sm font-600">Cancel</button></div>`);
+}
+
+function processSale(method){
+const total=posCart.reduce((s,i)=>s+i.price*i.qty,0);
+const products=getDB(DB_KEYS.products);
+// Update stock
+posCart.forEach(item=>{const p=products.find(x=>x.id===item.productId);if(p){p.stock-=item.qty}});
+setDB(DB_KEYS.products,products);
+// Create sale
+const sales=getDB(DB_KEYS.sales);
+const saleId=genId();
+sales.push({id:saleId,branchId:currentUser.branchId,items:[...posCart],total,paymentMethod:method,type:'product',staffId:currentUser.id,createdAt:new Date().toISOString()});
+setDB(DB_KEYS.sales,sales);
+// Stock movement
+const movements=getDB(DB_KEYS.stockMovements);
+posCart.forEach(item=>{movements.push({id:genId(),branchId:currentUser.branchId,productId:item.productId,type:'outgoing',qty:item.qty,notes:'POS Sale #'+saleId,createdAt:new Date().toISOString()})});
+setDB(DB_KEYS.stockMovements,movements);
+hideModal();
+// Show receipt
+showReceipt(saleId,posCart,total,method);
+posCart=[];renderPOSCart();renderPOSProducts();
+toast('Sale completed successfully','success');
+}
+
+function showReceipt(saleId,items,total,method){
+const branch=getDB(DB_KEYS.branches).find(b=>b.id===currentUser.branchId);
+showModal(`<div class="p-6" id="receipt-content"><div class="text-center mb-4"><h3 class="text-lg font-display font-800 text-pri-900">Mashva Pets</h3><p class="text-xs text-gray-500">${branch?sanitize(branch.address):''}</p><p class="text-xs text-gray-500">Ph: ${branch?sanitize(branch.phone):''}</p><div class="border-t border-dashed border-gray-300 my-3"></div><p class="text-xs text-gray-500">Receipt #${saleId.substring(0,8).toUpperCase()}</p><p class="text-xs text-gray-500">${formatDateTime(new Date().toISOString())}</p></div>
+<div class="border-t border-dashed border-gray-300 my-3"></div>
+<table class="w-full text-sm mb-3"><thead><tr class="text-left text-xs text-gray-500"><th class="pb-2">Item</th><th class="pb-2 text-center">Qty</th><th class="pb-2 text-right">Amount</th></tr></thead><tbody>${items.map(i=>`<tr><td class="py-1">${sanitize(i.name)}</td><td class="py-1 text-center">${i.qty}</td><td class="py-1 text-right">${formatCurrency(i.price*i.qty)}</td></tr>`).join('')}</tbody></table>
+<div class="border-t border-dashed border-gray-300 my-3"></div>
+<div class="flex justify-between text-sm mb-1"><span class="text-gray-500">Payment</span><span class="font-600">${method}</span></div>
+<div class="flex justify-between text-lg font-display font-800"><span>Total</span><span class="text-pri-700">${formatCurrency(total)}</span></div>
+<div class="border-t border-dashed border-gray-300 my-3"></div>
+<p class="text-center text-xs text-gray-400">Thank you for shopping at Mashva Pets!</p>
+<div class="flex gap-3 mt-4"><button onclick="window.print()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1"><i class="fas fa-print mr-2"></i>Print</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Close</button></div></div>`);
+}
+
+/* PRODUCT MANAGEMENT */
+let prodFilter='All';
+function renderBranchProducts(){
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===currentUser.branchId);
+const categories=['All',...new Set(products.map(p=>p.category))];
+document.getElementById('dash-content').innerHTML=`
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+<div class="flex flex-wrap gap-2">${categories.map(c=>`<button onclick="prodFilter='${c}';renderBranchProducts()" class="px-4 py-2 rounded-lg text-sm font-600 border ${prodFilter===c?'bg-pri-600 text-white border-pri-600':'border-gray-200 text-gray-600 hover:border-pri-300'}">${c}</button>`).join('')}</div>
+<button onclick="showProductModal()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-600"><i class="fas fa-plus mr-2"></i>Add Product</button>
+</div>
+<div class="bg-white rounded-xl border border-pri-100 overflow-hidden">
+<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pri-50 text-left"><th class="px-5 py-3 font-600 text-pri-800">Product</th><th class="px-5 py-3 font-600 text-pri-800">Category</th><th class="px-5 py-3 font-600 text-pri-800">Price</th><th class="px-5 py-3 font-600 text-pri-800">Stock</th><th class="px-5 py-3 font-600 text-pri-800">Actions</th></tr></thead><tbody>${products.filter(p=>prodFilter==='All'||p.category===prodFilter).map(p=>`<tr class="table-row border-t border-gray-100"><td class="px-5 py-3"><div class="flex items-center gap-3"><img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-pri-50" onerror="this.src='https://picsum.photos/seed/x/100/100'"><span class="font-600 text-gray-900">${sanitize(p.name)}</span></div></td><td class="px-5 py-3"><span class="badge bg-pri-100 text-pri-700">${sanitize(p.category)}</span></td><td class="px-5 py-3 font-600">${formatCurrency(p.price)}</td><td class="px-5 py-3"><span class="font-600 ${p.stock<=p.minStock?'text-red-600':'text-gray-900'}">${p.stock}</span>${p.stock<=p.minStock?'<i class="fas fa-exclamation-triangle text-red-500 text-xs ml-1"></i>':''}</td><td class="px-5 py-3"><button onclick="showProductModal('${p.id}')" class="text-pri-600 hover:text-pri-800 mr-3"><i class="fas fa-edit"></i></button><button onclick="deleteProduct('${p.id}')" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>
+</div>`;
+}
+
+function showProductModal(id){
+const products=getDB(DB_KEYS.products);
+const p=id?products.find(x=>x.id===id):null;
+showModal(`<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">${p?'Edit':'Add'} Product</h3>
+<div class="space-y-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Product Name</label><input id="m-prod-name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${p?sanitize(p.name):''}"></div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Category</label><select id="m-prod-cat" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white">${['Pet Food','Medicine','Accessories','Toys','Grooming'].map(c=>`<option ${p&&p.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Price (₹)</label><input type="number" id="m-prod-price" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${p?p.price:''}"></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Stock</label><input type="number" id="m-prod-stock" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${p?p.stock:0}"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Min Stock Alert</label><input type="number" id="m-prod-min" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${p?p.minStock:5}"></div>
+</div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Image URL (optional)</label><input id="m-prod-img" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${p?sanitize(p.image):''}" placeholder="https://..."></div>
+<div class="flex gap-3 pt-2"><button onclick="saveProduct('${id||''}')" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Save</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div>
+</div></div>`);
+}
+
+function saveProduct(id){
+const name=sanitize(document.getElementById('m-prod-name').value.trim());
+const category=document.getElementById('m-prod-cat').value;
+const price=parseFloat(document.getElementById('m-prod-price').value)||0;
+const stock=parseInt(document.getElementById('m-prod-stock').value)||0;
+const minStock=parseInt(document.getElementById('m-prod-min').value)||5;
+const image=document.getElementById('m-prod-img').value.trim()||`https://picsum.photos/seed/${genId()}/300/300`;
+if(!name||price<=0)return toast('Name and valid price required','error');
+const products=getDB(DB_KEYS.products);
+if(id){const p=products.find(x=>x.id===id);if(p){const oldStock=p.stock;p.name=name;p.category=category;p.price=price;p.minStock=minStock;p.image=image;if(stock!==oldStock){const diff=stock-oldStock;const movements=getDB(DB_KEYS.stockMovements);movements.push({id:genId(),branchId:currentUser.branchId,productId:p.id,type:diff>0?'incoming':'outgoing',qty:Math.abs(diff),notes:'Stock adjustment',createdAt:new Date().toISOString()});setDB(DB_KEYS.stockMovements,movements)}p.stock=stock}}
+else{products.push({id:genId(),branchId:currentUser.branchId,name,category,price,stock,minStock,image,createdAt:new Date().toISOString()});const movements=getDB(DB_KEYS.stockMovements);movements.push({id:genId(),branchId:currentUser.branchId,productId:products[products.length-1].id,type:'incoming',qty:stock,notes:'New product added',createdAt:new Date().toISOString()});setDB(DB_KEYS.stockMovements,movements)}
+setDB(DB_KEYS.products,products);hideModal();toast('Product saved','success');renderBranchProducts();
+}
+
+function deleteProduct(id){
+showModal(`<div class="p-6 text-center"><div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-trash text-red-600 text-2xl"></i></div><h3 class="text-lg font-display font-700 text-gray-900 mb-2">Delete Product?</h3><p class="text-sm text-gray-500 mb-6">This action cannot be undone.</p><div class="flex gap-3"><button onclick="setDB(DB_KEYS.products,getDB(DB_KEYS.products).filter(p=>p.id!=='${id}'));hideModal();toast('Product deleted','success');renderBranchProducts()" class="bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Delete</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div></div>`);
+}
+
+/* WAREHOUSE */
+function renderBranchWarehouse(){
+const bid=currentUser.branchId;
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===bid);
+const movements=getDB(DB_KEYS.stockMovements).filter(m=>m.branchId===bid).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+const totalStock=products.reduce((s,p)=>s+p.stock,0);
+const totalIncoming=movements.filter(m=>m.type==='incoming').reduce((s,m)=>s+m.qty,0);
+const totalOutgoing=movements.filter(m=>m.type==='outgoing').reduce((s,m)=>s+m.qty,0);
+const lowStock=products.filter(p=>p.stock<=p.minStock);
+const categories=[...new Set(products.map(p=>p.category))];
+
+document.getElementById('dash-content').innerHTML=`
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-pri-100 rounded-lg flex items-center justify-center text-pri-600 mb-2"><i class="fas fa-cubes"></i></div><p class="text-xl font-display font-800 text-gray-900">${totalStock}</p><p class="text-xs text-gray-500">Total Stock Units</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600 mb-2"><i class="fas fa-arrow-down"></i></div><p class="text-xl font-display font-800 text-gray-900">${totalIncoming}</p><p class="text-xs text-gray-500">Total Incoming</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center text-orange-600 mb-2"><i class="fas fa-arrow-up"></i></div><p class="text-xl font-display font-800 text-gray-900">${totalOutgoing}</p><p class="text-xs text-gray-500">Total Outgoing</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center text-red-600 mb-2"><i class="fas fa-triangle-exclamation"></i></div><p class="text-xl font-display font-800 text-gray-900">${lowStock.length}</p><p class="text-xs text-gray-500">Low Stock Items</p></div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+<h3 class="font-display font-700 text-gray-900">Stock by Category</h3>
+<button onclick="showAddStockModal()" class="btn-primary px-4 py-2 rounded-lg text-sm font-600"><i class="fas fa-plus mr-2"></i>Add Stock</button>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">${categories.map(c=>{const catProds=products.filter(p=>p.category===c);const catStock=catProds.reduce((s,p)=>s+p.stock,0);const catLow=catProds.filter(p=>p.stock<=p.minStock).length;return`<div class="bg-white rounded-xl p-4 border border-pri-100"><p class="text-sm font-600 text-gray-700 mb-1">${c}</p><p class="text-2xl font-display font-800 text-pri-700">${catStock}</p><p class="text-xs text-gray-500">${catProds.length} products${catLow?` &middot; <span class="text-red-600 font-600">${catLow} low</span>`:''}</p></div>`}).join('')}</div>
+<div class="bg-white rounded-xl border border-pri-100 mb-6">
+<div class="p-4 border-b border-gray-100"><h3 class="font-display font-700 text-gray-900">All Products Stock</h3></div>
+<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pri-50 text-left"><th class="px-5 py-3 font-600 text-pri-800">Product</th><th class="px-5 py-3 font-600 text-pri-800">Category</th><th class="px-5 py-3 font-600 text-pri-800">Current Stock</th><th class="px-5 py-3 font-600 text-pri-800">Min Stock</th><th class="px-5 py-3 font-600 text-pri-800">Status</th></tr></thead><tbody>${products.map(p=>{const pct=Math.min(100,Math.round(p.stock/Math.max(1,p.minStock*4)*100));return`<tr class="table-row border-t border-gray-100"><td class="px-5 py-3 font-600 text-gray-900">${sanitize(p.name)}</td><td class="px-5 py-3"><span class="badge bg-pri-100 text-pri-700">${sanitize(p.category)}</span></td><td class="px-5 py-3"><div class="flex items-center gap-2"><span class="font-600 w-10">${p.stock}</span><div class="w-20 h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full ${p.stock<=p.minStock?'bg-red-500':p.stock<=p.minStock*2?'bg-amber-500':'bg-green-500'}" style="width:${pct}%"></div></div></div></td><td class="px-5 py-3 text-gray-500">${p.minStock}</td><td class="px-5 py-3">${p.stock<=0?'<span class="badge bg-red-100 text-red-700">Out of Stock</span>':p.stock<=p.minStock?'<span class="badge bg-amber-100 text-amber-700">Low Stock</span>':'<span class="badge bg-green-100 text-green-700">In Stock</span>'}</td></tr>`}).join('')}</tbody></table></div>
+</div>
+<div class="bg-white rounded-xl border border-pri-100">
+<div class="p-4 border-b border-gray-100"><h3 class="font-display font-700 text-gray-900">Stock Movement History</h3></div>
+<div class="overflow-x-auto max-h-80 overflow-y-auto"><table class="w-full text-sm"><thead class="sticky top-0 bg-white"><tr class="bg-pri-50 text-left"><th class="px-5 py-3 font-600 text-pri-800">Date</th><th class="px-5 py-3 font-600 text-pri-800">Product</th><th class="px-5 py-3 font-600 text-pri-800">Type</th><th class="px-5 py-3 font-600 text-pri-800">Qty</th><th class="px-5 py-3 font-600 text-pri-800">Notes</th></tr></thead><tbody>${movements.slice(0,50).map(m=>{const p=products.find(x=>x.id===m.productId);return`<tr class="table-row border-t border-gray-100"><td class="px-5 py-2 text-gray-500">${formatDateTime(m.createdAt)}</td><td class="px-5 py-2 font-500">${p?sanitize(p.name):'Deleted'}</td><td class="px-5 py-2"><span class="badge ${m.type==='incoming'?'bg-green-100 text-green-700':'bg-orange-100 text-orange-700'}"><i class="fas fa-arrow-${m.type==='incoming'?'down':'up'} mr-1"></i>${m.type}</span></td><td class="px-5 py-2 font-600">${m.qty}</td><td class="px-5 py-2 text-gray-500">${sanitize(m.notes)}</td></tr>`}).join('')}</tbody></table></div>
+</div>`;
+}
+
+function showAddStockModal(){
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===currentUser.branchId);
+showModal(`<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">Add Incoming Stock</h3>
+<div class="space-y-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Product</label><select id="m-stock-prod" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white"><option value="">-- Select Product --</option>${products.map(p=>`<option value="${p.id}">${sanitize(p.name)} (Current: ${p.stock})</option>`).join('')}</select></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Quantity</label><input type="number" id="m-stock-qty" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" min="1" value="1"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Notes</label><input id="m-stock-notes" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" placeholder="e.g. Supplier delivery"></div>
+<div class="flex gap-3 pt-2"><button onclick="addStock()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Add Stock</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div>
+</div></div>`);
+}
+
+function addStock(){
+const productId=document.getElementById('m-stock-prod').value;
+const qty=parseInt(document.getElementById('m-stock-qty').value)||0;
+const notes=sanitize(document.getElementById('m-stock-notes').value.trim())||'Manual stock addition';
+if(!productId||qty<=0)return toast('Select product and valid quantity','error');
+const products=getDB(DB_KEYS.products);
+const p=products.find(x=>x.id===productId);
+if(p){p.stock+=qty;setDB(DB_KEYS.products,products)}
+const movements=getDB(DB_KEYS.stockMovements);
+movements.push({id:genId(),branchId:currentUser.branchId,productId,type:'incoming',qty,notes,createdAt:new Date().toISOString()});
+setDB(DB_KEYS.stockMovements,movements);
+hideModal();toast(`Added ${qty} units to ${p.name}`,'success');renderBranchWarehouse();
+}
+
+/* ONLINE ORDERS */
+function renderBranchOrders(){
+const orders=getDB(DB_KEYS.orders).filter(o=>o.branchId===currentUser.branchId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+const pending=orders.filter(o=>o.status==='pending');
+const accepted=orders.filter(o=>o.status==='accepted');
+const delivered=orders.filter(o=>o.status==='delivered');
+document.getElementById('dash-content').innerHTML=`
+<div class="grid grid-cols-3 gap-4 mb-6">
+<div class="stat-card bg-white rounded-xl p-4 border border-amber-200"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600"><i class="fas fa-clock"></i></div><div><p class="text-xl font-display font-800 text-gray-900">${pending.length}</p><p class="text-xs text-gray-500">Pending</p></div></div></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-blue-200"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600"><i class="fas fa-check"></i></div><div><p class="text-xl font-display font-800 text-gray-900">${accepted.length}</p><p class="text-xs text-gray-500">Accepted</p></div></div></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-green-200"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center text-green-600"><i class="fas fa-truck-fast"></i></div><div><p class="text-xl font-display font-800 text-gray-900">${delivered.length}</p><p class="text-xs text-gray-500">Delivered</p></div></div></div>
+</div>
+<div class="bg-white rounded-xl border border-pri-100">
+<div class="p-4 border-b border-gray-100"><h3 class="font-display font-700 text-gray-900">All Orders</h3></div>
+<div class="divide-y divide-gray-100">${orders.length?orders.map(o=>`<div class="p-4 hover:bg-pri-50/50 transition">
+<div class="flex flex-wrap items-start justify-between gap-3">
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1"><span class="text-sm font-700 text-gray-900">${sanitize(o.customerName)}</span>${statusBadge(o.status)}</div>
+<p class="text-xs text-gray-500"><i class="fas fa-phone mr-1"></i>${sanitize(o.customerPhone)} &middot; <i class="fas fa-location-dot mr-1"></i>${sanitize(o.customerAddress)}</p>
+<p class="text-xs text-gray-500 mt-1">${o.items.map(i=>`${sanitize(i.name)} x${i.qty}`).join(', ')}</p>
+</div>
+<div class="text-right">
+<p class="text-lg font-display font-800 text-pri-700">${formatCurrency(o.total)}</p>
+<p class="text-xs text-gray-500 mb-2">${formatDateTime(o.createdAt)}</p>
+ ${o.status==='pending'?`<div class="flex gap-2"><button onclick="updateOrder('${o.id}','accepted')" class="bg-green-600 text-white px-3 py-1.5 rounded-lg text-xs font-600 hover:bg-green-700">Accept</button><button onclick="updateOrder('${o.id}','rejected')" class="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-600 hover:bg-red-700">Reject</button></div>`:o.status==='accepted'?`<button onclick="updateOrder('${o.id}','delivered')" class="bg-pri-600 text-white px-3 py-1.5 rounded-lg text-xs font-600 hover:bg-pri-700">Mark Delivered</button>`:''}
+</div>
+</div></div>`).join(''):'<p class="text-sm text-gray-400 text-center py-8">No orders yet</p>'}</div>
+</div>`;
+}
+
+function updateOrder(orderId,status){
+const orders=getDB(DB_KEYS.orders);
+const o=orders.find(x=>x.id===orderId);
+if(!o)return;
+if(status==='accepted'){
+// Reduce stock for accepted orders
+const products=getDB(DB_KEYS.products);
+o.items.forEach(item=>{const p=products.find(x=>x.id===item.productId);if(p){p.stock-=item.qty}});
+setDB(DB_KEYS.products,products);
+const movements=getDB(DB_KEYS.stockMovements);
+o.items.forEach(item=>{movements.push({id:genId(),branchId:currentUser.branchId,productId:item.productId,type:'outgoing',qty:item.qty,notes:'Online Order #'+orderId.substring(0,8),createdAt:new Date().toISOString()})});
+setDB(DB_KEYS.stockMovements,movements);
+// Also record as sale
+const sales=getDB(DB_KEYS.sales);
+sales.push({id:genId(),branchId:currentUser.branchId,items:o.items,total:o.total,paymentMethod:'Online',type:'product',staffId:currentUser.id,createdAt:new Date().toISOString()});
+setDB(DB_KEYS.sales,sales);
+}
+o.status=status;setDB(DB_KEYS.orders,orders);
+toast(`Order ${status}`,'success');renderBranchOrders();renderSidebar('branch');
+}
+
+/* CLINIC CONSULTATIONS */
+function renderBranchConsultations(){
+const consultations=getDB(DB_KEYS.consultations).filter(c=>c.branchId===currentUser.branchId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+const totalFees=consultations.reduce((s,c)=>s+c.fees,0);
+document.getElementById('dash-content').innerHTML=`
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+<div class="flex items-center gap-4"><p class="text-sm text-gray-500">${consultations.length} consultations</p><p class="text-sm font-600 text-pri-700">Total: ${formatCurrency(totalFees)}</p></div>
+<button onclick="showConsultModal()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-600"><i class="fas fa-plus mr-2"></i>New Consultation</button>
+</div>
+<div class="bg-white rounded-xl border border-pri-100 overflow-hidden">
+<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pri-50 text-left"><th class="px-5 py-3 font-600 text-pri-800">Date</th><th class="px-5 py-3 font-600 text-pri-800">Pet</th><th class="px-5 py-3 font-600 text-pri-800">Owner</th><th class="px-5 py-3 font-600 text-pri-800">Doctor</th><th class="px-5 py-3 font-600 text-pri-800">Fees</th><th class="px-5 py-3 font-600 text-pri-800">Notes</th><th class="px-5 py-3 font-600 text-pri-800">Status</th></tr></thead><tbody>${consultations.map(c=>`<tr class="table-row border-t border-gray-100"><td class="px-5 py-3 text-gray-500">${formatDate(c.createdAt)}</td><td class="px-5 py-3"><p class="font-600 text-gray-900">${sanitize(c.petName)}</p><p class="text-xs text-gray-500">${sanitize(c.petType)}${c.breed?' - '+sanitize(c.breed):''}</p></td><td class="px-5 py-3 text-gray-600">${sanitize(c.ownerName)}</td><td class="px-5 py-3 text-gray-600">${sanitize(c.doctorName)}</td><td class="px-5 py-3 font-600">${formatCurrency(c.fees)}</td><td class="px-5 py-3 text-gray-500 max-w-[200px] truncate">${sanitize(c.notes)}</td><td class="px-5 py-3">${statusBadge(c.status)}</td></tr>`).join('')}</tbody></table></div>
+</div>`;
+}
+
+function showConsultModal(){
+showModal(`<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">New Consultation</h3>
+<div class="space-y-4">
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Pet Name</label><input id="m-c-pet" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Pet Type</label><select id="m-c-type" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white"><option>Dog</option><option>Cat</option><option>Bird</option><option>Fish</option><option>Rabbit</option><option>Other</option></select></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Breed</label><input id="m-c-breed" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Owner Name</label><input id="m-c-owner" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm"></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Doctor Name</label><input id="m-c-doc" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Consultation Fee (₹)</label><input type="number" id="m-c-fees" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="500"></div>
+</div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Notes</label><textarea id="m-c-notes" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" rows="2"></textarea></div>
+<div class="flex gap-3 pt-2"><button onclick="saveConsultation()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Save</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div>
+</div></div>`);
+}
+
+function saveConsultation(){
+const petName=sanitize(document.getElementById('m-c-pet').value.trim());
+const petType=document.getElementById('m-c-type').value;
+const breed=sanitize(document.getElementById('m-c-breed').value.trim());
+const ownerName=sanitize(document.getElementById('m-c-owner').value.trim());
+const doctorName=sanitize(document.getElementById('m-c-doc').value.trim());
+const fees=parseFloat(document.getElementById('m-c-fees').value)||0;
+const notes=sanitize(document.getElementById('m-c-notes').value.trim());
+if(!petName||!ownerName||!doctorName)return toast('Please fill required fields','error');
+const consultations=getDB(DB_KEYS.consultations);
+consultations.push({id:genId(),branchId:currentUser.branchId,petName,petType,breed,ownerName,doctorName,fees,notes,status:'completed',createdAt:new Date().toISOString()});
+setDB(DB_KEYS.consultations,consultations);
+// Record as sale for revenue tracking
+const sales=getDB(DB_KEYS.sales);
+sales.push({id:genId(),branchId:currentUser.branchId,items:[{productId:null,name:`Consultation: ${petName} (${petType})`,price:fees,qty:1}],total:fees,paymentMethod:'Cash',type:'consultation',staffId:currentUser.id,createdAt:new Date().toISOString()});
+setDB(DB_KEYS.sales,sales);
+hideModal();toast('Consultation recorded','success');renderBranchConsultations();
+}
+
+/* ANALYTICS */
+function renderBranchAnalytics(){
+const bid=currentUser.branchId;
+const sales=getDB(DB_KEYS.sales).filter(s=>s.branchId===bid);
+const products=getDB(DB_KEYS.products).filter(p=>p.branchId===bid);
+const movements=getDB(DB_KEYS.stockMovements).filter(m=>m.branchId===bid);
+const consultations=getDB(DB_KEYS.consultations).filter(c=>c.branchId===bid);
+const totalRevenue=sales.reduce((s,x)=>s+x.total,0);
+const productRevenue=sales.filter(s=>s.type==='product').reduce((s,x)=>s+x.total,0);
+const consultRevenue=sales.filter(s=>s.type==='consultation').reduce((s,x)=>s+x.total,0);
+const totalProfit=Math.round(totalRevenue*0.35); // estimated 35% margin
+
+// Last 7 days revenue
+const last7=[];const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toDateString();const dayRevenue=sales.filter(s=>new Date(s.createdAt).toDateString()===ds).reduce((s,x)=>s+x.total,0);last7.push({label:dayNames[d.getDay()],value:dayRevenue})}
+
+// Category breakdown
+const catRevenue={};sales.filter(s=>s.type==='product').forEach(s=>{s.items.forEach(item=>{const p=products.find(x=>x.id===item.productId);const cat=p?p.category:'Other';catRevenue[cat]=(catRevenue[cat]||0)+item.price*item.qty})});
+
+// Payment methods
+const payMethods={};sales.forEach(s=>{payMethods[s.paymentMethod]=(payMethods[s.paymentMethod]||0)+s.total});
+
+// Top products
+const prodSales={};sales.filter(s=>s.type==='product').forEach(s=>{s.items.forEach(i=>{prodSales[i.name]=(prodSales[i.name]||0)+i.qty})});
+const topProducts=Object.entries(prodSales).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+document.getElementById('dash-content').innerHTML=`
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><p class="text-xs text-gray-500 mb-1">Total Revenue</p><p class="text-xl font-display font-800 text-pri-700">${formatCurrency(totalRevenue)}</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><p class="text-xs text-gray-500 mb-1">Est. Profit (35%)</p><p class="text-xl font-display font-800 text-green-600">${formatCurrency(totalProfit)}</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><p class="text-xs text-gray-500 mb-1">Product Sales</p><p class="text-xl font-display font-800 text-gray-900">${formatCurrency(productRevenue)}</p></div>
+<div class="stat-card bg-white rounded-xl p-4 border border-pri-100"><p class="text-xs text-gray-500 mb-1">Consultation Fees</p><p class="text-xl font-display font-800 text-gray-900">${formatCurrency(consultRevenue)}</p></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white rounded-xl p-5 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Revenue - Last 7 Days</h3><canvas id="chart-revenue" height="200"></canvas></div>
+<div class="bg-white rounded-xl p-5 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Sales by Category</h3><canvas id="chart-category" height="200"></canvas></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<div class="bg-white rounded-xl p-5 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Payment Methods</h3><canvas id="chart-payment" height="200"></canvas></div>
+<div class="bg-white rounded-xl p-5 border border-pri-100"><h3 class="font-display font-700 text-gray-900 mb-4">Stock: Incoming vs Outgoing</h3><canvas id="chart-stock" height="200"></canvas></div>
+</div>
+<div class="bg-white rounded-xl p-5 border border-pri-100">
+<h3 class="font-display font-700 text-gray-900 mb-4">Top Selling Products</h3>
+<div class="space-y-3">${topProducts.length?topProducts.map(([name,qty],i)=>`<div class="flex items-center gap-4"><span class="w-8 h-8 rounded-lg ${i===0?'bg-amber-100 text-amber-700':i===1?'bg-gray-200 text-gray-700':'bg-pri-50 text-pri-600'} flex items-center justify-center font-700 text-sm">#${i+1}</span><div class="flex-1"><p class="text-sm font-600 text-gray-900">${sanitize(name)}</p></div><span class="text-sm font-700 text-pri-700">${qty} sold</span></div>`).join(''):'<p class="text-sm text-gray-400 text-center py-4">No sales data yet</p>'}</div>
+</div>`;
+
+// Render charts
+setTimeout(()=>{
+const rc=document.getElementById('chart-revenue');
+if(rc){const c=new Chart(rc,{type:'bar',data:{labels:last7.map(d=>d.label),datasets:[{label:'Revenue',data:last7.map(d=>d.value),backgroundColor:'rgba(37,99,235,0.8)',borderRadius:6,barThickness:30}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+v}},x:{grid:{display:false}}}}});chartInstances.push(c)}
+
+const cc=document.getElementById('chart-category');
+if(cc){const c=new Chart(cc,{type:'doughnut',data:{labels:Object.keys(catRevenue),datasets:[{data:Object.values(catRevenue),backgroundColor:['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{padding:15,usePointStyle:true}}}}});chartInstances.push(c)}
+
+const pc=document.getElementById('chart-payment');
+if(pc){const c=new Chart(pc,{type:'pie',data:{labels:Object.keys(payMethods),datasets:[{data:Object.values(payMethods),backgroundColor:['#2563eb','#10b981','#8b5cf6','#f59e0b'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{padding:15,usePointStyle:true}}}}});chartInstances.push(c)}
+
+const sc=document.getElementById('chart-stock');
+if(sc){const incoming=movements.filter(m=>m.type==='incoming').reduce((s,m)=>s+m.qty,0);const outgoing=movements.filter(m=>m.type==='outgoing').reduce((s,m)=>s+m.qty,0);const c=new Chart(sc,{type:'bar',data:{labels:['Incoming','Outgoing'],datasets:[{data:[incoming,outgoing],backgroundColor:['rgba(16,185,129,0.8)','rgba(249,115,22,0.8)'],borderRadius:6,barThickness:50}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true},x:{grid:{display:false}}}}});chartInstances.push(c)}
+},100);
+}
+
+/* ============================================================
+   CUSTOMER STORE
+   ============================================================ */
+let storeCategory='All';
+let storeSearch='';
+let storeBranch='all';
+
+function renderStore(){
+if(!currentUser)return;
+const branches=getDB(DB_KEYS.branches);
+const header=document.getElementById('store-header');
+header.innerHTML=`
+<div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden w-10 h-10 rounded-lg bg-pri-50 flex items-center justify-center text-pri-600"><i class="fas fa-bars"></i></button>
+<div class="w-10 h-10 bg-pri-600 rounded-xl flex items-center justify-center cursor-pointer" onclick="storePage='home';renderStore()"><i class="fas fa-paw text-white"></i></div>
+<span class="font-display font-800 text-pri-900 text-lg hidden sm:block cursor-pointer" onclick="storePage='home';renderStore()">Mashva Pets</span>
+</div>
+<div class="flex-1 max-w-md mx-4 hidden md:block"><input type="text" oninput="storeSearch=this.value;renderStoreProducts()" placeholder="Search products..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50"></div>
+<div class="flex items-center gap-3">
+<button onclick="toggleCart()" class="relative w-10 h-10 rounded-lg bg-pri-50 flex items-center justify-center text-pri-600 hover:bg-pri-100 transition">
+<i class="fas fa-cart-shopping"></i>
+<span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-600 ${getCart().length?'':'hidden'}">${getCart().length}</span>
+</button>
+<div class="relative group">
+<button class="w-10 h-10 rounded-lg bg-pri-100 flex items-center justify-center text-pri-700 font-700 text-sm">${sanitize(currentUser.name.charAt(0))}</button>
+<div class="absolute right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-gray-100 py-2 w-48 hidden group-hover:block z-50">
+<button onclick="storePage='orders';renderStore()" class="w-full text-left px-4 py-2 text-sm hover:bg-pri-50 text-gray-700"><i class="fas fa-receipt mr-2 text-pri-600"></i>My Orders</button>
+<button onclick="logout()" class="w-full text-left px-4 py-2 text-sm hover:bg-red-50 text-red-600"><i class="fas fa-right-from-bracket mr-2"></i>Logout</button>
+</div>
+</div>
+</div>
+</div>
+<div id="mobile-menu" class="hidden md:hidden px-4 pb-3">
+<input type="text" oninput="storeSearch=this.value;renderStoreProducts()" placeholder="Search products..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">
+</div>`;
+renderStoreContent();
+}
+
+let storePage='home';
+
+function renderStoreContent(){
+if(storePage==='orders')return renderStoreOrders();
+// Home
+const branches=getDB(DB_KEYS.branches);
+const allProducts=getDB(DB_KEYS.products);
+const categories=['All','Pet Food','Medicine','Accessories','Toys','Grooming'];
+const content=document.getElementById('store-content');
+
+// Filter products
+let products=allProducts;
+if(storeBranch!=='all')products=products.filter(p=>p.branchId===storeBranch);
+products=products.filter(p=>p.stock>0);
+if(storeCategory!=='All')products=products.filter(p=>p.category===storeCategory);
+if(storeSearch)products=products.filter(p=>p.name.toLowerCase().includes(storeSearch.toLowerCase()));
+
+content.innerHTML=`
+<div class="mb-6"><div class="bg-gradient-to-r from-pri-700 to-pri-900 rounded-2xl p-8 text-white">
+<h2 class="text-2xl font-display font-800 mb-2">Everything Your Pet Needs</h2>
+<p class="text-pri-200 mb-4">Food, medicine, accessories and more - delivered from our nearest branch</p>
+<div class="flex flex-wrap gap-2"><span class="bg-white/15 backdrop-blur px-3 py-1.5 rounded-lg text-sm"><i class="fas fa-truck mr-1"></i>Branch Delivery</span><span class="bg-white/15 backdrop-blur px-3 py-1.5 rounded-lg text-sm"><i class="fas fa-shield-halved mr-1"></i>Quality Assured</span><span class="bg-white/15 backdrop-blur px-3 py-1.5 rounded-lg text-sm"><i class="fas fa-stethoscope mr-1"></i>Vet Approved</span></div>
+</div></div>
+<div class="flex flex-wrap items-center gap-3 mb-6">
+<div class="flex flex-wrap gap-2 flex-1">${categories.map(c=>`<button onclick="storeCategory='${c}';renderStoreProducts()" class="px-4 py-2 rounded-lg text-sm font-600 transition ${storeCategory===c?'bg-pri-600 text-white':'bg-white text-gray-600 border border-gray-200 hover:border-pri-300'}">${c}</button>`).join('')}</div>
+<select onchange="storeBranch=this.value;renderStoreProducts()" class="px-4 py-2 rounded-lg text-sm font-600 border border-gray-200 bg-white"><option value="all">All Branches</option>${branches.map(b=>`<option value="${b.id}" ${storeBranch===b.id?'selected':''}>${sanitize(b.name)}</option>`).join('')}</select>
+</div>
+<div id="store-products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>`;
+renderStoreProducts();
+}
+
+function renderStoreProducts(){
+const allProducts=getDB(DB_KEYS.products);
+let products=allProducts;
+if(storeBranch!=='all')products=products.filter(p=>p.branchId===storeBranch);
+products=products.filter(p=>p.stock>0);
+if(storeCategory!=='All')products=products.filter(p=>p.category===storeCategory);
+if(storeSearch)products=products.filter(p=>p.name.toLowerCase().includes(storeSearch.toLowerCase()));
+const branches=getDB(DB_KEYS.branches);
+const grid=document.getElementById('store-products-grid');
+if(!grid)return;
+grid.innerHTML=products.map(p=>{
+const br=branches.find(b=>b.id===p.branchId);
+return`<div class="product-card-store bg-white rounded-xl border border-gray-100 overflow-hidden"><img src="${p.image}" class="w-full h-40 object-cover bg-pri-50" onerror="this.src='https://picsum.photos/seed/fallback/300/300'"><div class="p-3"><span class="badge bg-pri-50 text-pri-600 text-xs mb-2">${sanitize(p.category)}</span><p class="text-sm font-600 text-gray-900 leading-tight mb-1 line-clamp-2 h-10">${sanitize(p.name)}</p><p class="text-xs text-gray-400 mb-2">${br?sanitize(br.name.replace('Mashva Pets - ','')):''}</p><div class="flex items-center justify-between"><span class="text-base font-display font-800 text-pri-700">${formatCurrency(p.price)}</span><button onclick="addToCart('${p.id}','${p.branchId}')" class="w-9 h-9 bg-pri-600 rounded-lg flex items-center justify-center text-white hover:bg-pri-700 transition"><i class="fas fa-plus text-sm"></i></button></div></div></div>`}).join('')||'<p class="text-sm text-gray-400 col-span-full text-center py-12">No products found</p>';
+}
+
+function getCart(){return getVal(DB_KEYS.cart)||[]}
+function setCart(cart){setVal(DB_KEYS.cart,cart);const el=document.getElementById('cart-count');if(el){el.textContent=cart.length;el.classList.toggle('hidden',!cart.length)}}
+
+function addToCart(productId,branchId){
+const products=getDB(DB_KEYS.products);
+const p=products.find(x=>x.id===productId);
+if(!p)return;
+let cart=getCart();
+// Ensure all items in cart are from same branch
+if(cart.length>0&&cart[0].branchId!==branchId){
+showModal(`<div class="p-6 text-center"><div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4"><i class="fas fa-exclamation-triangle text-amber-600 text-2xl"></i></div><h3 class="text-lg font-display font-700 text-gray-900 mb-2">Different Branch</h3><p class="text-sm text-gray-500 mb-6">Your cart has items from another branch. Clear cart to add items from this branch?</p><div class="flex gap-3"><button onclick="setCart([]);addToCart('${productId}','${branchId}');hideModal()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1">Clear & Add</button><button onclick="hideModal()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div></div>`);
+return;
+}
+const existing=cart.find(x=>x.productId===productId);
+if(existing){if(existing.qty>=p.stock)return toast('Max stock reached','warning');existing.qty++}
+else cart.push({productId,branchId,name:p.name,price:p.price,qty:1,maxQty:p.stock,image:p.image});
+setCart(cart);toast('Added to cart','success');
+}
+
+function renderCartDrawer(){
+const cart=getCart();
+const drawer=document.getElementById('cart-drawer');
+if(cart.length===0){
+drawer.innerHTML=`<div class="flex-1 flex items-center justify-center"><div class="text-center"><i class="fas fa-cart-shopping text-4xl text-gray-200 mb-4"></i><p class="text-gray-400">Your cart is empty</p></div></div><div class="p-4 border-t"><button onclick="toggleCart()" class="btn-outline w-full py-2.5 rounded-xl text-sm font-600">Continue Shopping</button></div>`;
+return;
+}
+const branches=getDB(DB_KEYS.branches);
+const br=branches.find(b=>b.id===cart[0].branchId);
+const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+drawer.innerHTML=`
+<div class="p-4 border-b border-gray-100 flex items-center justify-between"><h3 class="font-display font-700 text-gray-900">Your Cart</h3><button onclick="toggleCart()" class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200"><i class="fas fa-xmark"></i></button></div>
+<p class="px-4 py-2 text-xs text-gray-500 bg-pri-50"><i class="fas fa-store mr-1"></i>${br?sanitize(br.name):''}</p>
+<div class="flex-1 overflow-y-auto p-4 space-y-3">${cart.map((item,i)=>`<div class="flex gap-3 p-2 bg-gray-50 rounded-xl"><img src="${item.image}" class="w-16 h-16 rounded-lg object-cover bg-pri-50" onerror="this.src='https://picsum.photos/seed/x/100/100'"><div class="flex-1 min-w-0"><p class="text-sm font-600 text-gray-900 truncate">${sanitize(item.name)}</p><p class="text-sm font-700 text-pri-700 mt-1">${formatCurrency(item.price)}</p><div class="flex items-center gap-2 mt-2"><button onclick="updateCartQty(${i},-1)" class="w-7 h-7 rounded bg-white border border-gray-200 flex items-center justify-center text-sm">-</button><span class="text-sm font-600 w-6 text-center">${item.qty}</span><button onclick="updateCartQty(${i},1)" class="w-7 h-7 rounded bg-white border border-gray-200 flex items-center justify-center text-sm">+</button></div></div><button onclick="removeFromCart(${i})" class="text-red-400 hover:text-red-600 self-start"><i class="fas fa-trash text-xs"></i></button></div>`).join('')}</div>
+<div class="p-4 border-t space-y-3">
+<div class="flex justify-between text-sm"><span class="text-gray-500">Subtotal</span><span class="font-600">${formatCurrency(subtotal)}</span></div>
+<div class="flex justify-between text-lg font-display font-800"><span>Total</span><span class="text-pri-700">${formatCurrency(subtotal)}</span></div>
+<button onclick="showCheckout()" class="btn-primary w-full py-3 rounded-xl font-600 text-sm"><i class="fas fa-lock mr-2"></i>Place Order</button>
+<button onclick="toggleCart()" class="btn-outline w-full py-2.5 rounded-xl text-sm font-600">Continue Shopping</button>
+</div>`;
+}
+
+function updateCartQty(idx,delta){
+let cart=getCart();
+cart[idx].qty+=delta;
+if(cart[idx].qty<=0)cart.splice(idx,1);
+else if(cart[idx].qty>cart[idx].maxQty){cart[idx].qty=cart[idx].maxQty;toast('Max stock reached','warning')}
+setCart(cart);renderCartDrawer();
+}
+
+function removeFromCart(idx){let cart=getCart();cart.splice(idx,1);setCart(cart);renderCartDrawer()}
+
+function showCheckout(){
+const cart=getCart();
+if(!cart.length)return;
+const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+hideModal();
+toggleCart();
+showModal(`<div class="p-6"><h3 class="text-lg font-display font-700 text-gray-900 mb-5">Confirm Order</h3>
+<div class="space-y-4">
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Full Name</label><input id="co-name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${sanitize(currentUser.name)}"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Phone</label><input id="co-phone" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" value="${sanitize(currentUser.phone||'')}"></div>
+<div><label class="block text-sm font-600 text-gray-700 mb-1">Delivery Address</label><textarea id="co-addr" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm" rows="2">${sanitize(currentUser.address||'')}</textarea></div>
+<div class="bg-pri-50 rounded-xl p-4"><p class="text-sm font-600 text-gray-700 mb-2">Order Summary</p>${cart.map(i=>`<div class="flex justify-between text-sm mb-1"><span class="text-gray-600">${sanitize(i.name)} x${i.qty}</span><span class="font-600">${formatCurrency(i.price*i.qty)}</span></div>`).join('')}<div class="border-t border-pri-200 mt-2 pt-2 flex justify-between font-display font-800"><span>Total</span><span class="text-pri-700">${formatCurrency(subtotal)}</span></div></div>
+<div class="flex gap-3 pt-2"><button onclick="placeOrder()" class="btn-primary px-6 py-2.5 rounded-xl text-sm font-600 flex-1"><i class="fas fa-check mr-2"></i>Place Order</button><button onclick="hideModal();toggleCart()" class="btn-outline px-6 py-2.5 rounded-xl text-sm font-600">Cancel</button></div>
+</div></div>`);
+}
+
+function placeOrder(){
+const name=sanitize(document.getElementById('co-name').value.trim());
+const phone=sanitize(document.getElementById('co-phone').value.trim());
+const address=sanitize(document.getElementById('co-addr').value.trim());
+if(!name||!phone||!address)return toast('Please fill all fields','error');
+const cart=getCart();
+if(!cart.length)return;
+const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+const orders=getDB(DB_KEYS.orders);
+orders.push({id:genId(),customerId:currentUser.id,customerName:name,customerPhone:phone,customerAddress:address,branchId:cart[0].branchId,items:cart.map(i=>({productId:i.productId,name:i.name,price:i.price,qty:i.qty})),total,status:'pending',createdAt:new Date().toISOString()});
+setDB(DB_KEYS.orders,orders);
+setCart([]);hideModal();toast('Order placed successfully!','success');storePage='orders';renderStore();
+}
+
+function renderStoreOrders(){
+const orders=getDB(DB_KEYS.orders).filter(o=>o.customerId===currentUser.id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+const branches=getDB(DB_KEYS.branches);
+const content=document.getElementById('store-content');
+content.innerHTML=`
+<div class="flex items-center gap-3 mb-6"><button onclick="storePage='home';renderStore()" class="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-pri-50"><i class="fas fa-arrow-left"></i></button><h2 class="text-xl font-display font-800 text-gray-900">My Orders</h2></div>
+ ${orders.length?`<div class="space-y-4">${orders.map(o=>{const br=branches.find(b=>b.id===o.branchId);return`<div class="bg-white rounded-xl border border-gray-100 p-5"><div class="flex flex-wrap items-start justify-between gap-3 mb-3"><div><div class="flex items-center gap-2 mb-1"><span class="text-sm font-700 text-gray-900">Order #${o.id.substring(0,8).toUpperCase()}</span>${statusBadge(o.status)}</div><p class="text-xs text-gray-500">${br?sanitize(br.name):''} &middot; ${formatDateTime(o.createdAt)}</p></div><p class="text-lg font-display font-800 text-pri-700">${formatCurrency(o.total)}</p></div><div class="border-t border-gray-100 pt-3 space-y-1">${o.items.map(i=>`<div class="flex justify-between text-sm"><span class="text-gray-600">${sanitize(i.name)} x${i.qty}</span><span class="font-600">${formatCurrency(i.price*i.qty)}</span></div>`).join('')}</div></div>`}).join('')}</div>`:'<div class="text-center py-16"><i class="fas fa-receipt text-4xl text-gray-200 mb-4"></i><p class="text-gray-400">No orders yet</p></div>'}`;
+}
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+seedData();
+
+// Check for existing session
+if(checkSession()){
+if(currentUser.role==='customer')navigate('store');
+else navigate('dashboard');
+}
+
+// Close modals on Escape
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideModal();if(document.getElementById('cart-drawer').classList.contains('open'))toggleCart()}});
+</script>
+</body>
+</html>
